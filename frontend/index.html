@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RainDesk</title>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./features/tools/tools.css" />
+  <link rel="stylesheet" href="./features/tools/pages/pages.css" />
   <script type="importmap">
   {
     "imports": {
@@ -73,19 +75,19 @@
           <button class="nav-item" data-view="memos">
             <span class="nav-icon"><svg class="ico"><use href="#i-note"/></svg></span><span>备忘录</span>
           </button>
-          <button class="nav-item" data-view="plugins">
-            <span class="nav-icon"><svg class="ico"><use href="#i-plug"/></svg></span><span>插件中心</span>
+          <button class="nav-item" data-view="tools">
+            <span class="nav-icon"><svg class="ico"><use href="#i-plug"/></svg></span><span>小工具</span>
           </button>
         </nav>
         <div class="sidebar-footer">
           <button class="ghost-btn" id="openSettings" title="设置"><svg class="ico"><use href="#i-settings"/></svg> 设置</button>
           <button class="ghost-btn" id="openDataDir" title="打开数据目录"><svg class="ico"><use href="#i-folder"/></svg> 数据目录</button>
-          <div class="version">v0.1.5</div>
+          <div class="version">v0.1.6</div>
         </div>
       </aside>
 
       <!-- 主内容区 -->
-      <main class="main">
+      <main class="main" id="mainContent">
         <!-- 快捷方式视图 -->
         <section class="view" id="view-launcher">
           <header class="view-header">
@@ -155,29 +157,7 @@
           <div class="memos card" id="memos"></div>
         </section>
 
-        <!-- 插件中心视图 -->
-        <section class="view hidden" id="view-plugins">
-          <header class="view-header">
-            <div>
-              <h1>插件中心</h1>
-              <p class="subtitle">运行时加载 Rust 动态库插件 · 可启用、停用并调用插件动作</p>
-            </div>
-            <div class="header-actions">
-              <button class="btn btn-secondary btn-sm" id="openPluginDirBtn" title="打开插件目录"><svg class="ico"><use href="#i-folder"/></svg> 打开目录</button>
-              <button class="btn btn-secondary btn-sm" id="refreshPluginsBtn" title="重新扫描插件目录"><svg class="ico"><use href="#i-grid"/></svg> 刷新</button>
-              <button class="btn btn-primary" id="installPluginBtn"><svg class="ico"><use href="#i-plus"/></svg> 安装插件</button>
-            </div>
-          </header>
-          <div class="plugin-dir-hint" id="pluginDirHint"></div>
-          <div class="plugins" id="plugins"></div>
-          <div class="plugin-output" id="pluginOutputPanel">
-            <div class="plugin-output-head">
-              <span>调用结果</span>
-              <button class="plugin-output-clear" id="clearPluginOutputBtn">清空</button>
-            </div>
-            <pre id="pluginOutput">尚未调用插件动作。</pre>
-          </div>
-        </section>
+        <!-- 小工具视图：由 features/tools 组件包在运行时挂载 -->
       </main>
     </div>
   </div>

@@ -2,7 +2,7 @@
 
 RainDesk 是一个 Windows 桌面效率小工具，把**分组快捷启动器**、**待办提醒**和**备忘录**集中放在一个常驻托盘的小面板里。它基于 Tauri 2 + 原生前端（HTML / CSS / JavaScript）构建，体积小、启动快，数据全部保存在本地。
 
-当前版本：**v0.1.5**
+当前版本：**v0.1.6**
 
 ## 功能介绍
 
@@ -25,13 +25,14 @@ RainDesk 是一个 Windows 桌面效率小工具，把**分组快捷启动器**�
 - 支持**搜索**：默认同时匹配标题和正文，也可用 `标题:关键词` / `内容:关键词`（或 `title:` / `content:`）限定范围；命中词会高亮，右侧显示结果计数，可一键清空。
 - 支持单条导出和全部导出，通过系统保存对话框写成 Markdown 文件。
 
-### 插件中心
-- 侧边栏「备忘录」下方新增插件中心，**运行时加载 Rust 编译的动态库**（Windows `.dll`、Linux `.so`、macOS `.dylib`），新增插件无需重新编译 RainDesk。
+### 小工具
+- 侧边栏「备忘录」下方是小工具页面，**运行时加载 Rust 编译的动态库**（Windows `.dll`、Linux `.so`、macOS `.dylib`），新增工具无需重新编译 RainDesk。
 - 自动扫描数据目录下的 `plugins/`，展示插件名称、版本、作者、说明、加载状态与声明的动作；支持**安装**（选择 dll 复制进插件目录）、**刷新**、**打开目录**和**移除**（移到 `.trash`，可恢复）。
 - 支持**启用 / 停用**插件（状态持久化在 `store.json`），停用时动作按钮自动置灰。
 - 每个动作可传入 JSON 参数并在页面底部查看格式化后的返回结果；内置示例插件演示 `hello` / `echo` / `now`。
 - 插件接口为稳定的 C ABI：`raindesk_plugin_info`、`raindesk_plugin_invoke`、`raindesk_plugin_free`，可选 `raindesk_plugin_init`、`raindesk_plugin_shutdown`；`apiVersion` 需为 `1`。示例工程在 `examples/raindesk-demo-plugin/`，可把任意开源 Rust crate 包装后导出这些符号。
 - 动态库与宿主共享进程，请只安装可信来源的插件；插件内部 panic 需用 `catch_unwind` 自行兜住。
+- 前端视图、交互与样式集中在 `frontend/features/tools/` 组件包内维护；后端命令与持久化字段仍沿用 `plugin_*` / `disabled_plugins` 以保持兼容。
 
 ### 其他特性
 - **单实例启动**：重复双击桌面图标不会开出多个进程或托盘图标，而是把已有窗口唤醒到前台。
@@ -89,7 +90,7 @@ npm run tauri build
 
 > 注意：发布版必须用 `npm run tauri build`，不要用 `cargo build --release`。后者缺少 `custom-protocol` 特性，Tauri 会按开发模式处理，不嵌入前端资源，运行时会去连 `localhost:1420` 并出现「无法访问此页面」。
 
-构建产物位于 `src-tauri/target/release/`，安装包在 `src-tauri/target/release/bundle/nsis/`。项目根目录的 `RainDesk_0.1.5_x64-setup.exe`（安装包）、`RainDesk_0.1.5_x64-portable.zip`（便携包）和 `RainDesk.exe`（独立 exe）是同步好的发布产物。
+构建产物位于 `src-tauri/target/release/`，安装包在 `src-tauri/target/release/bundle/nsis/`。项目根目录的 `RainDesk_0.1.6_x64-setup.exe`（安装包）、`RainDesk_0.1.6_x64-portable.zip`（便携包）和 `RainDesk.exe`（独立 exe）是同步好的发布产物。
 
 编译示例插件：
 

@@ -33,6 +33,33 @@ type FreeFn = unsafe extern "C" fn(*mut c_char);
 type InitFn = unsafe extern "C" fn(*const c_char) -> i32;
 type ShutdownFn = unsafe extern "C" fn();
 
+/// 插件动作表单里的下拉选项
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginFieldOption {
+    pub label: String,
+    pub value: String,
+}
+
+/// 插件动作声明的表单字段（可选；未声明时前端沿用参数 JSON 输入框）
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginField {
+    pub key: String,
+    pub label: String,
+    /// text / textarea / password / file / select / checkbox
+    #[serde(default, rename = "type")]
+    pub field_type: String,
+    #[serde(default)]
+    pub default: String,
+    #[serde(default)]
+    pub placeholder: String,
+    #[serde(default)]
+    pub options: Vec<PluginFieldOption>,
+    #[serde(default)]
+    pub help: String,
+}
+
 /// 插件可执行动作
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -41,6 +68,9 @@ pub struct PluginAction {
     pub name: String,
     #[serde(default)]
     pub description: String,
+    /// 若提供，前端按此渲染表单并以 JSON 传参；否则使用通用参数输入框
+    #[serde(default)]
+    pub fields: Vec<PluginField>,
 }
 
 /// 插件元数据（由 raindesk_plugin_info 返回）
@@ -420,6 +450,21 @@ pub fn remove_plugin(
     state.persist()?;
     manager.reload(&app);
     Ok(())
+}
+
+/// 供插件表单选择文件使用（返回绝对路径，取消时返回 None）
+#[tauri::command]
+pub fn pick_text_file(app: tauri::AppHandle, title: Option<String>) -> Result<Option<String>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title(title.unwrap_or_else(|| "选择文本文件".into()))
+        .add_filter("文本数据", &["txt", "csv", "log"])
+        .add_filter("所有文件", &["*"])
+        .blocking_pick_file();
+    Ok(picked
+        .and_then(|p| p.into_path().ok())
+        .map(|p| p.to_string_lossy().to_string()))
 }
 
 /// 插件目录路径（用于界面提示）

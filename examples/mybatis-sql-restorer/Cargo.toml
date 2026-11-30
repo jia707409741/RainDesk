@@ -1,0 +1,12 @@
+[package]
+name = "mybatis-sql-restorer"
+version = "1.0.0"
+edition = "2021"
+description = "RainDesk 插件：把 MyBatis 日志中的 SQL 与参数还原为可执行 SQL"
+
+[lib]
+name = "mybatis_sql_restorer"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"

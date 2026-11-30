@@ -269,6 +269,7 @@ pub fn run() {
             plugin::remove_plugin,
             plugin::open_plugins_dir,
             plugin::get_plugin_dir,
+            plugin::pick_text_file,
             commands::get_data_dir,
             commands::get_data_dir_info,
             commands::open_data_dir,
