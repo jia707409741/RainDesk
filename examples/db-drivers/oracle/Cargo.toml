@@ -1,0 +1,12 @@
+[package]
+name = "raindesk-oracle-driver"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "raindesk_oracle_driver"
+crate-type = ["cdylib"]
+
+[dependencies]
+oracle = "0.6"
+serde_json = "1"

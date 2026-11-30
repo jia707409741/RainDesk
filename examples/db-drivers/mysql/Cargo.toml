@@ -1,0 +1,12 @@
+[package]
+name = "raindesk-mysql-driver"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "raindesk_mysql_driver"
+crate-type = ["cdylib"]
+
+[dependencies]
+mysql = "26"
+serde_json = "1"

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { createToolsView } from './features/tools/index.js';
 
 // ---------- 全局状态 ----------
 let store = { groups: [], todos: [], memos: [] };
@@ -380,6 +381,9 @@ function askConfirm(text, action) {
   openModal('confirmModal');
 }
 
+// 小工具组件：视图与逻辑由 features/tools 包独立维护
+const toolsView = createToolsView({ toast, askConfirm });
+
 // ---------- 事件：导航 ----------
 function switchView(view) {
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
@@ -387,6 +391,8 @@ function switchView(view) {
   $('view-launcher').classList.toggle('hidden', currentView !== 'launcher');
   $('view-todos').classList.toggle('hidden', currentView !== 'todos');
   $('view-memos').classList.toggle('hidden', currentView !== 'memos');
+  toolsView.setActive(view === 'tools');
+  if (view === 'tools') toolsView.reload();
 }
 
 document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -1360,6 +1366,8 @@ async function init() {
   applySettings();
   setupWindowControls();
   setupFileDrop();
+  toolsView.loadDirHint();
+  toolsView.reload();
   // 每分钟刷新一次相对时间显示
   setInterval(() => { if (currentView === 'todos') renderTodos(); }, 60000);
 }

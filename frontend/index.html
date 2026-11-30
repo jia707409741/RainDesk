@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RainDesk</title>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./features/tools/tools.css" />
+  <link rel="stylesheet" href="./features/tools/pages/pages.css" />
   <script type="importmap">
   {
     "imports": {
@@ -40,6 +42,7 @@
     <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V8ZM12 17v4"/></symbol>
     <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-maximize" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
   </svg>
@@ -72,16 +75,19 @@
           <button class="nav-item" data-view="memos">
             <span class="nav-icon"><svg class="ico"><use href="#i-note"/></svg></span><span>备忘录</span>
           </button>
+          <button class="nav-item" data-view="tools">
+            <span class="nav-icon"><svg class="ico"><use href="#i-plug"/></svg></span><span>小工具</span>
+          </button>
         </nav>
         <div class="sidebar-footer">
           <button class="ghost-btn" id="openSettings" title="设置"><svg class="ico"><use href="#i-settings"/></svg> 设置</button>
           <button class="ghost-btn" id="openDataDir" title="打开数据目录"><svg class="ico"><use href="#i-folder"/></svg> 数据目录</button>
-          <div class="version">v0.1.5</div>
+          <div class="version">v0.1.6</div>
         </div>
       </aside>
 
       <!-- 主内容区 -->
-      <main class="main">
+      <main class="main" id="mainContent">
         <!-- 快捷方式视图 -->
         <section class="view" id="view-launcher">
           <header class="view-header">
@@ -150,6 +156,8 @@
           </div>
           <div class="memos card" id="memos"></div>
         </section>
+
+        <!-- 小工具视图：由 features/tools 组件包在运行时挂载 -->
       </main>
     </div>
   </div>
