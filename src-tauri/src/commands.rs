@@ -96,6 +96,48 @@ pub async fn export_memos(
     Ok(Some(path.to_string_lossy().to_string()))
 }
 
+/// 选择「小工具导出目录」：系统文件夹选择框，取消返回 null。
+#[tauri::command]
+pub async fn pick_export_dir(app: tauri::AppHandle, title: Option<String>) -> Result<Option<String>, String> {
+    let folder = app
+        .dialog()
+        .file()
+        .set_title(title.unwrap_or_else(|| "选择导出目录".into()))
+        .blocking_pick_folder();
+    Ok(folder
+        .and_then(|f| f.into_path().ok())
+        .map(|p| p.to_string_lossy().to_string()))
+}
+
+/// 选择导出文件保存位置：只返回路径，不写文件（实际写入由导出工具完成）。
+/// 传入默认目录与文件名可预填对话框；取消返回 null。
+#[tauri::command]
+pub async fn pick_export_file(
+    app: tauri::AppHandle,
+    default_file_name: Option<String>,
+    default_dir: Option<String>,
+) -> Result<Option<String>, String> {
+    let mut dialog = app
+        .dialog()
+        .file()
+        .set_title("选择导出文件保存位置")
+        .add_filter("文本文件", &["txt"])
+        .add_filter("所有文件", &["*"]);
+    if let Some(name) = default_file_name.filter(|s| !s.trim().is_empty()) {
+        dialog = dialog.set_file_name(name);
+    }
+    if let Some(dir) = default_dir.filter(|s| !s.trim().is_empty()) {
+        let path = PathBuf::from(&dir);
+        if path.is_dir() {
+            dialog = dialog.set_directory(path);
+        }
+    }
+    Ok(dialog
+        .blocking_save_file()
+        .and_then(|p| p.into_path().ok())
+        .map(|p| p.to_string_lossy().to_string()))
+}
+
 /// 数据目录信息（当前 / 默认 / 是否已自定义）
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

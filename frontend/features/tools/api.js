@@ -33,3 +33,11 @@ export function openToolsDir() {
 export function pickTextFile(title) {
   return invoke('pick_text_file', { title });
 }
+
+export function pickExportDir(title) {
+  return invoke('pick_export_dir', { title });
+}
+
+export function pickExportFile(defaultFileName, defaultDir) {
+  return invoke('pick_export_file', { defaultFileName, defaultDir });
+}

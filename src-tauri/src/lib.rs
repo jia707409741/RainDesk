@@ -262,6 +262,8 @@ pub fn run() {
             commands::get_store,
             commands::save_store,
             commands::export_memos,
+            commands::pick_export_dir,
+            commands::pick_export_file,
             plugin::list_plugins,
             plugin::set_plugin_enabled,
             plugin::invoke_plugin,

@@ -82,7 +82,7 @@
         <div class="sidebar-footer">
           <button class="ghost-btn" id="openSettings" title="设置"><svg class="ico"><use href="#i-settings"/></svg> 设置</button>
           <button class="ghost-btn" id="openDataDir" title="打开数据目录"><svg class="ico"><use href="#i-folder"/></svg> 数据目录</button>
-          <div class="version">v0.1.6</div>
+          <div class="version">v0.1.7</div>
         </div>
       </aside>
 
@@ -393,6 +393,14 @@
             <button class="btn btn-ghost btn-sm" id="resetDataDirBtn">恢复默认</button>
           </div>
           <p class="setting-hint" id="dataDirHint">切换到空目录会复制当前数据（原文件保留备份）；选择已有 store.json 的目录则直接使用其中数据。</p>
+        </div>
+        <div class="settings-group">
+          <h3>小工具导出目录</h3>
+          <div class="data-dir-row">
+            <input type="text" id="exportDirInput" placeholder="留空时使用应用数据目录" spellcheck="false" />
+            <button class="btn btn-secondary btn-sm" id="pickExportDirBtn">浏览…</button>
+          </div>
+          <p class="setting-hint">「数据库导出文本」等小工具默认把文件写到这个目录；也可以在工具页面单独修改本次导出的位置。</p>
         </div>
       </div>
       <div class="settings-footer">

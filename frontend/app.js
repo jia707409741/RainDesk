@@ -1032,6 +1032,7 @@ function loadSettingsUI() {
   $('setIconSize').value = Math.min(88, Math.max(44, Number(s.iconSize) || 60));
   $('iconSizeLabel').textContent = `${$('setIconSize').value} px`;
   $('setShowNames').checked = s.showNames !== false;
+  $('exportDirInput').value = s.dbExportDir || '';
   applyTheme();
   updateHotkeyButtons();
   // 开机自启动状态从系统读取
@@ -1099,6 +1100,23 @@ $('openDataDirBtn').addEventListener('click', () => {
 $('resetDataDirBtn').addEventListener('click', () => {
   if (dataDirDefault) applyDataDir(dataDirDefault);
   else toast('无法获取默认目录');
+});
+
+$('exportDirInput').addEventListener('change', (e) => {
+  updateSettings({ dbExportDir: e.target.value.trim() || null });
+});
+
+$('pickExportDirBtn').addEventListener('click', async () => {
+  try {
+    const picked = await invoke('pick_export_dir', { title: '选择小工具导出目录' });
+    if (picked) {
+      $('exportDirInput').value = picked;
+      updateSettings({ dbExportDir: picked });
+      toast('已设置小工具导出目录');
+    }
+  } catch (e) {
+    toast('选择导出目录失败：' + e);
+  }
 });
 
 function updateSettings(patch) {

@@ -1,0 +1,13 @@
+[package]
+name = "raindesk-db2txt"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "raindesk_db2txt"
+crate-type = ["cdylib"]
+
+[dependencies]
+libloading = "0.8"
+serde_json = "1"
+encoding_rs = "0.8"

@@ -5,7 +5,7 @@ use std::ffi::{CStr, CString, c_char};
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::{Mutex, OnceLock};
 
-use mysql::prelude::Queryable;
+use mysql::prelude::{Protocol, Queryable};
 use mysql::{OptsBuilder, PooledConn, Value as MyValue, params::Params};
 use serde_json::{Value, json};
 
@@ -59,13 +59,36 @@ fn to_mysql_params(raw: &str) -> Vec<MyValue> {
         .collect()
 }
 
+/// 查询结果统一转成字符串：NULL 为空串，二进制按 UTF-8 宽松解码。
+fn value_to_text(value: &MyValue) -> String {
+    match value {
+        MyValue::NULL => String::new(),
+        MyValue::Bytes(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+        MyValue::Int(v) => v.to_string(),
+        MyValue::UInt(v) => v.to_string(),
+        MyValue::Float(v) => v.to_string(),
+        MyValue::Double(v) => v.to_string(),
+        MyValue::Date(y, mo, d, h, mi, s, us) => {
+            if *h == 0 && *mi == 0 && *s == 0 && *us == 0 {
+                format!("{y:04}-{mo:02}-{d:02}")
+            } else {
+                format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02}.{us:06}")
+            }
+        }
+        MyValue::Time(neg, days, h, mi, s, us) => format!(
+            "{}{days} {h:02}:{mi:02}:{s:02}.{us:06}",
+            if *neg { "-" } else { "" }
+        ),
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn raindesk_db_info() -> *mut c_char {
     to_raw(json!({
         "apiVersion": API_VERSION,
         "name": "mysql",
         "displayName": "MySQL",
-        "description": "MySQL 数据库驱动，支持连接参数、占位符绑定与事务"
+        "description": "MySQL 数据库驱动，支持连接参数、占位符绑定、事务与查询导出"
     }))
 }
 
@@ -126,6 +149,66 @@ pub extern "C" fn raindesk_db_exec(
         }
         let affected = conn.affected_rows();
         Ok(json!({ "ok": true, "affected": affected }))
+    }));
+    match result {
+        Ok(Ok(value)) => to_raw(value),
+        Ok(Err(e)) => fail(e),
+        Err(_) => fail("驱动内部异常"),
+    }
+}
+
+/// 从 QueryResult 提取列名与结果行；零结果行时列元数据依然可用。
+fn collect_query<T: Protocol>(
+    result: &mut mysql::QueryResult<'_, '_, '_, T>,
+) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
+    let columns: Vec<String> = result
+        .columns()
+        .as_ref()
+        .iter()
+        .map(|col| col.name_str().into_owned())
+        .collect();
+    let rows: Vec<Vec<String>> = result
+        .by_ref()
+        .map(|row| {
+            let row = row.map_err(|e| format!("读取查询结果失败：{e}"))?;
+            Ok((0..row.len())
+                .map(|i| row.as_ref(i).map(value_to_text).unwrap_or_default())
+                .collect())
+        })
+        .collect::<Result<Vec<Vec<String>>, String>>()?;
+    Ok((columns, rows))
+}
+
+/// 执行 SELECT 并返回列名与字符串化的结果行，供「数据库导出文本」使用。
+#[no_mangle]
+pub extern "C" fn raindesk_db_query(
+    handle: *const c_char,
+    sql: *const c_char,
+    params: *const c_char,
+) -> *mut c_char {
+    let result = panic::catch_unwind(AssertUnwindSafe(|| -> Result<Value, String> {
+        let key = read_c(handle);
+        let statement = read_c(sql);
+        let values = to_mysql_params(&read_c(params));
+        let mut guard = conns().lock().map_err(|e| e.to_string())?;
+        let conn = guard
+            .get_mut(&key)
+            .ok_or_else(|| format!("连接句柄 {key} 不存在，请重新连接"))?;
+        // 用 query_iter/exec_iter 可在零结果行时仍拿到列元数据，导出空结果也能写出表头。
+        let (columns, out_rows) = if values.is_empty() {
+            collect_query(
+                &mut conn
+                    .query_iter(&statement)
+                    .map_err(|e| format!("执行查询失败：{e}"))?,
+            )?
+        } else {
+            collect_query(
+                &mut conn
+                    .exec_iter(&statement, Params::Positional(values))
+                    .map_err(|e| format!("执行查询失败：{e}"))?,
+            )?
+        };
+        Ok(json!({ "ok": true, "columns": columns, "rows": out_rows }))
     }));
     match result {
         Ok(Ok(value)) => to_raw(value),

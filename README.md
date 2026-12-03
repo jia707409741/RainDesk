@@ -2,7 +2,7 @@
 
 RainDesk 是一个 Windows 桌面效率小工具，把**分组快捷启动器**、**待办提醒**和**备忘录**集中放在一个常驻托盘的小面板里。它基于 Tauri 2 + 原生前端（HTML / CSS / JavaScript）构建，体积小、启动快，数据全部保存在本地。
 
-当前版本：**v0.1.6**
+当前版本：**v0.1.7**
 
 ## 功能介绍
 
@@ -90,7 +90,7 @@ npm run tauri build
 
 > 注意：发布版必须用 `npm run tauri build`，不要用 `cargo build --release`。后者缺少 `custom-protocol` 特性，Tauri 会按开发模式处理，不嵌入前端资源，运行时会去连 `localhost:1420` 并出现「无法访问此页面」。
 
-构建产物位于 `src-tauri/target/release/`，安装包在 `src-tauri/target/release/bundle/nsis/`。项目根目录的 `RainDesk_0.1.6_x64-setup.exe`（安装包）、`RainDesk_0.1.6_x64-portable.zip`（便携包）和 `RainDesk.exe`（独立 exe）是同步好的发布产物。
+构建产物位于 `src-tauri/target/release/`，安装包在 `src-tauri/target/release/bundle/nsis/`。项目根目录的 `RainDesk_0.1.7_x64-setup.exe`（安装包）、`RainDesk_0.1.7_x64-portable.zip`（便携包）和 `RainDesk.exe`（独立 exe）是同步好的发布产物。
 
 编译示例插件：
 

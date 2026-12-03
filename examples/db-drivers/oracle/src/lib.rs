@@ -5,7 +5,7 @@ use std::ffi::{CStr, CString, c_char};
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::{Mutex, OnceLock};
 
-use oracle::Connection;
+use oracle::{Connection, Row};
 use oracle::sql_type::ToSql;
 use serde_json::{Value, json};
 
@@ -89,7 +89,7 @@ pub extern "C" fn raindesk_db_info() -> *mut c_char {
         "apiVersion": API_VERSION,
         "name": "oracle",
         "displayName": "Oracle",
-        "description": "Oracle 数据库驱动，需要本机 Oracle Instant Client"
+        "description": "Oracle 数据库驱动，需要本机 Oracle Instant Client，支持查询导出"
     }))
 }
 
@@ -154,6 +154,62 @@ pub extern "C" fn raindesk_db_exec(
             .map_err(|e| format!("执行 SQL 失败：{e}"))?;
         let affected = stmt.row_count().unwrap_or(0);
         Ok(json!({ "ok": true, "affected": affected }))
+    }));
+    match result {
+        Ok(Ok(value)) => to_raw(value),
+        Ok(Err(e)) => fail(e),
+        Err(_) => fail("驱动内部异常"),
+    }
+}
+
+/// Oracle 值转字符串：NULL 为空串；无法直接转字符串时再尝试 String，最后留空。
+fn oracle_value_text(row: &Row, index: usize) -> String {
+    match row.get::<usize, Option<String>>(index) {
+        Ok(Some(text)) => text,
+        Ok(None) => String::new(),
+        Err(_) => row.get::<usize, String>(index).unwrap_or_default(),
+    }
+}
+
+/// 执行 SELECT 并返回列名与字符串化的结果行，供「数据库导出文本」使用。
+#[no_mangle]
+pub extern "C" fn raindesk_db_query(
+    handle: *const c_char,
+    sql: *const c_char,
+    params: *const c_char,
+) -> *mut c_char {
+    let result = panic::catch_unwind(AssertUnwindSafe(|| -> Result<Value, String> {
+        let key = read_c(handle);
+        let statement = convert_placeholders(&read_c(sql));
+        let owned = oracle_params(&read_c(params));
+        let values: Vec<&dyn ToSql> = owned.iter().map(|v| v as &dyn ToSql).collect();
+        let mut guard = conns().lock().map_err(|e| e.to_string())?;
+        let conn = guard
+            .get_mut(&key)
+            .ok_or_else(|| format!("连接句柄 {key} 不存在，请重新连接"))?;
+        // 先取 ResultSet 的列元数据，零结果行时也能导出表头。
+        let mut result = conn
+            .query(&statement, values.as_slice())
+            .map_err(|e| format!("执行查询失败：{e}"))?;
+        let columns: Vec<String> = result
+            .column_info()
+            .iter()
+            .map(|info| info.name().to_string())
+            .collect();
+        let rows: Vec<Row> = result
+            .by_ref()
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| format!("读取查询结果失败：{e}"))?;
+        let width = columns.len();
+        let out_rows: Vec<Vec<String>> = rows
+            .iter()
+            .map(|row| {
+                (0..width)
+                    .map(|i| oracle_value_text(row, i))
+                    .collect()
+            })
+            .collect();
+        Ok(json!({ "ok": true, "columns": columns, "rows": out_rows }))
     }));
     match result {
         Ok(Ok(value)) => to_raw(value),

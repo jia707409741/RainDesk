@@ -1,10 +1,12 @@
 // 工具专属页面注册表：按插件 id 选择页面工厂，未注册的工具仍在列表里用通用动作操作。
 import { createMybatisPage } from './mybatis.js';
 import { createTxt2dbPage } from './txt2db.js';
+import { createDb2txtPage } from './db2txt.js';
 
 const PAGE_FACTORIES = {
   'mybatis-sql-restorer': createMybatisPage,
   txt2db: createTxt2dbPage,
+  db2txt: createDb2txtPage,
 };
 
 export function hasDedicatedPage(tool) {

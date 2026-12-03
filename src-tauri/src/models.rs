@@ -88,6 +88,9 @@ pub struct Settings {
     /// 已停用的插件 key 列表（旧数据缺省为空）
     #[serde(default)]
     pub disabled_plugins: Vec<String>,
+    /// 小工具导出文件的默认目录（数据库导出文本等；留空则使用应用数据目录）
+    #[serde(default)]
+    pub db_export_dir: Option<String>,
 }
 
 impl Default for Settings {
@@ -100,6 +103,7 @@ impl Default for Settings {
             new_todo_shortcut: default_new_todo_shortcut(),
             memo_view: default_memo_view(),
             disabled_plugins: Vec::new(),
+            db_export_dir: None,
         }
     }
 }
