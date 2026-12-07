@@ -41,6 +41,13 @@ function template(tool) {
   const databaseField = fieldInput({ key: 'database', type: 'text', default: defaults.database || '', placeholder: 'MySQL 库名 / Oracle 服务名' });
   const connectField = fieldInput({ key: 'connectString', type: 'text', default: defaults.connectString || '', placeholder: 'Oracle TNS 或自定义连接串（可选）' });
   const extraField = fieldInput({ key: 'extraConfig', type: 'textarea', default: defaults.extraConfig || '{}', placeholder: '{}' });
+  const encodingField = fieldInput({ key: 'encoding', type: 'select', default: defaults.encoding || 'utf-8', options: [
+    { label: 'UTF-8', value: 'utf-8' }, { label: 'GBK / GB2312', value: 'gbk' },
+  ] });
+  const paramsField = fieldInput({ key: 'params', type: 'text', default: defaults.params || '[]', placeholder: '[] 或 ["18"]' });
+  const delimiterField = fieldInput({ key: 'delimiter', type: 'text', default: defaults.delimiter || '|+|', placeholder: '默认 |+|' });
+  const fileNameField = fieldInput({ key: 'fileName', type: 'text', default: '', placeholder: '如 user_info.txt，留空自动生成' });
+  const headerField = fieldInput({ key: 'withHeader', type: 'checkbox', default: true });
 
   return `${pageHeader({ icon: tool.icon, name: tool.name, description: tool.description })}
     <div class="workspace-page-body import-page export-page">
@@ -59,6 +66,7 @@ function template(tool) {
               <button class="btn btn-secondary btn-sm" data-act="drivers">列出驱动</button>
             </div>
           </div>
+          <div class="import-field"><label>文件编码</label>${encodingField}</div>
           <div class="import-field"><label>主机 / IP</label>${hostField}</div>
           <div class="import-field"><label>端口</label>${portField}</div>
           <div class="import-field"><label>用户名</label>${userField}</div>
@@ -81,30 +89,19 @@ function template(tool) {
         <div class="import-grid">
           <div class="import-field import-field-wide">
             <label>SQL 查询语句</label>
-            <textarea class="workspace-input export-sql" data-field="sql" rows="7" spellcheck="false" placeholder="SELECT id, name, age FROM user_info ORDER BY id"></textarea>
+            <textarea class="workspace-input export-sql" data-field="sql" rows="3" spellcheck="false" placeholder="SELECT id, name, age FROM user_info ORDER BY id"></textarea>
           </div>
-          <div class="import-field import-field-wide">
-            <label>查询参数（JSON 数组，可选，对应 SQL 中的 ?）</label>
-            ${fieldInput({ key: 'params', type: 'textarea', default: defaults.params || '[]', placeholder: '[] 或 ["18"]' })}
-          </div>
-          <div class="import-field"><label>字段分隔符</label>${fieldInput({ key: 'delimiter', type: 'text', default: defaults.delimiter || '|+|', placeholder: '默认 |+|' })}</div>
-          <div class="import-field"><label>文件编码</label>${fieldInput({ key: 'encoding', type: 'select', default: defaults.encoding || 'utf-8', options: [
-            { label: 'UTF-8', value: 'utf-8' }, { label: 'GBK / GB2312', value: 'gbk' },
-          ] })}</div>
-          <div class="import-field"><label>写入列名表头</label>${fieldInput({ key: 'withHeader', type: 'checkbox', default: true })}</div>
-          <div class="import-field"><label>导出文件名</label>${fieldInput({ key: 'fileName', type: 'text', default: '', placeholder: '如 user_info.txt，留空自动生成' })}</div>
+          <div class="import-field"><label>查询参数（JSON 数组，可选）</label>${paramsField}</div>
+          <div class="import-field"><label>字段分隔符</label>${delimiterField}</div>
+          <div class="import-field"><label>导出文件名</label>${fileNameField}</div>
+          <div class="import-field"><label>写入列名表头</label>${headerField}</div>
           <div class="import-field import-field-wide">
             <label>导出目录（可在设置里配置为默认）</label>
             <div class="import-inline">
               <input class="workspace-input" type="text" data-field="outputDir" value="" placeholder="留空则使用应用数据目录" spellcheck="false" data-role="output-dir"/>
               <button class="btn btn-secondary btn-sm" data-act="pick-dir">浏览…</button>
+              <button class="btn btn-secondary btn-sm" data-act="pick-file" title="选择完整路径：目录可复用，文件名会自动填入上方">选择保存文件</button>
               <button class="btn btn-secondary btn-sm" data-act="save-dir" title="保存为以后导出的默认目录">保存为默认</button>
-            </div>
-          </div>
-          <div class="import-field import-field-wide">
-            <div class="import-inline">
-              <button class="btn btn-secondary btn-sm" data-act="pick-file">选择保存文件</button>
-              <span class="workspace-panel-hint" data-role="dir-hint">路径的目录可复用，文件名会自动填入上方</span>
             </div>
           </div>
         </div>
@@ -153,7 +150,6 @@ export function createDb2txtPage({ tool, invokeTool, notify }) {
     preview: root.querySelector('[data-role="preview"]'),
     help: root.querySelector('[data-role="help"]'),
     outputDir: root.querySelector('[data-role="output-dir"]'),
-    dirHint: root.querySelector('[data-role="dir-hint"]'),
   };
 
   let store = null;
@@ -171,7 +167,7 @@ export function createDb2txtPage({ tool, invokeTool, notify }) {
       store = await invoke('get_store');
       el.outputDir.value = store.settings?.dbExportDir || '';
     } catch (e) {
-      el.dirHint.textContent = '读取设置失败：' + e;
+      notify('读取设置失败：' + e);
     }
     try {
       const dataDir = await invoke('get_data_dir');

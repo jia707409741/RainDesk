@@ -164,8 +164,8 @@
   background: var(--bg-soft); font-size: 12px; line-height: 1.7; color: var(--text-dim);
 }
 
-/* 数据库导出文本页面 */
-.export-sql { min-height: 140px; line-height: 1.6; }
+/* 数据库导出文本页面：与导入页保持同样的紧凑表单密度 */
+.export-sql { min-height: 70px; resize: vertical; line-height: 1.6; }
 .export-file { margin-top: 10px; font-size: 12px; }
 .export-file-label { color: var(--text-dim); font-size: 11px; margin-bottom: 4px; }
 .export-file-path {
@@ -178,5 +178,5 @@
   margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--bg-soft); color: var(--text); font-family: ui-monospace, Consolas, monospace;
   font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
-  max-height: 180px; overflow-y: auto;
+  max-height: 140px; overflow-y: auto;
 }
