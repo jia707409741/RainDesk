@@ -15,6 +15,7 @@ let editingShortcut = null; // { groupId, id }
 let editingTodoId = null;
 let editingMemoId = null;
 let detailTodoId = null; // 详情弹窗当前展示的待办 id
+let detailMemoId = null; // 备忘录详情弹窗当前展示的备忘录 id
 let confirmAction = null;
 let dataDirDefault = ''; // 应用默认数据目录，用于“恢复默认”
 
@@ -954,6 +955,32 @@ $('memos').addEventListener('click', (e) => {
   } else if (exportBtn) {
     exportMemoFile([m], `${m.title || '备忘录'}.md`);
   }
+});
+
+// 双击备忘录卡片：以只读详情弹窗查看（排除卡片上的操作按钮）
+$('memos').addEventListener('dblclick', (e) => {
+  if (e.target.closest('[data-memo-pin], [data-memo-edit], [data-memo-delete], [data-memo-export], button')) return;
+  const card = e.target.closest('[data-memo]');
+  if (!card) return;
+  openMemoDetail(card.dataset.memo);
+});
+
+function openMemoDetail(id) {
+  const m = (store.memos || []).find((x) => x.id === id);
+  if (!m) return;
+  detailMemoId = id;
+  $('memoDetailHeading').textContent = m.title || '未命名备忘录';
+  $('memoDetailTime').textContent = `更新于 ${formatMemoTime(memoUpdatedAt(m))}${m.pinned ? ' · 📌 已置顶' : ''}`;
+  $('memoDetailContent').textContent = m.content || '（空）';
+  openModal('memoDetailModal');
+}
+
+// 详情弹窗 · 编辑：关闭详情并打开编辑弹窗
+$('memoDetailEditBtn').addEventListener('click', () => {
+  const m = (store.memos || []).find((x) => x.id === detailMemoId);
+  if (!m) return;
+  closeModal('memoDetailModal');
+  openMemoModal(m);
 });
 
 function memoToMarkdown(m) {

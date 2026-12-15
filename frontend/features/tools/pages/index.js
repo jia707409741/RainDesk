@@ -2,11 +2,13 @@
 import { createMybatisPage } from './mybatis.js';
 import { createTxt2dbPage } from './txt2db.js';
 import { createDb2txtPage } from './db2txt.js';
+import { createCompressPage } from './compress.js';
 
 const PAGE_FACTORIES = {
   'mybatis-sql-restorer': createMybatisPage,
   txt2db: createTxt2dbPage,
   db2txt: createDb2txtPage,
+  'raindesk-compress-plugin': createCompressPage,
 };
 
 export function hasDedicatedPage(tool) {

@@ -440,6 +440,12 @@ body.hide-names .sc-name { display: none; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .detail-note { color: var(--text-dim); }
+/* 备忘录详情：完整展示长文本，保留换行，超长可滚动 */
+.detail-content {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 46vh; overflow-y: auto; min-height: 60px;
+  line-height: 1.7;
+}
 
 /* ---------- Toast ---------- */
 .toast {

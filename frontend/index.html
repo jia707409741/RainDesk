@@ -82,7 +82,7 @@
         <div class="sidebar-footer">
           <button class="ghost-btn" id="openSettings" title="设置"><svg class="ico"><use href="#i-settings"/></svg> 设置</button>
           <button class="ghost-btn" id="openDataDir" title="打开数据目录"><svg class="ico"><use href="#i-folder"/></svg> 数据目录</button>
-          <div class="version">v0.1.10</div>
+          <div class="version">v0.1.11</div>
         </div>
       </aside>
 
@@ -266,6 +266,30 @@
       <div class="modal-actions">
         <button class="btn btn-secondary" data-close="memoModal">取消</button>
         <button class="btn btn-primary" id="saveMemoBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 备忘录详情弹窗（双击卡片打开，只读查看） -->
+  <div class="modal hidden" id="memoDetailModal">
+    <div class="modal-card">
+      <button class="modal-close" data-close="memoDetailModal" title="关闭"><svg class="ico"><use href="#i-close"/></svg></button>
+      <h2 id="memoDetailTitle">备忘录详情</h2>
+      <div class="detail-field">
+        <div class="detail-label">标题</div>
+        <div class="detail-value" id="memoDetailHeading"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">内容</div>
+        <div class="detail-value detail-content" id="memoDetailContent"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">更新时间</div>
+        <div class="detail-value" id="memoDetailTime"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" data-close="memoDetailModal">关闭</button>
+        <button class="btn btn-primary" id="memoDetailEditBtn"><svg class="ico"><use href="#i-pencil"/></svg> 编辑</button>
       </div>
     </div>
   </div>
